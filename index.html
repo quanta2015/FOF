@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>董吉婧专享 FOF - 深度运作报告</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.staticfile.org/echarts/5.4.3/echarts.min.js"></script>
+  <style>
+  /* --- 样式配置 --- */
+  :root {
+    --bg-color: #F9F7F1;
+    --text-main: #5D4B3C;
+    --text-sub: #8C7B70;
+    --accent-red: #C9362E;
+    --border-line: #E6E2D8;
+
+    --font-num: "Agency FB", "Antonio", "Saira Condensed", sans-serif;
+    --font-cn: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  #netValueChart {
+    width: 100%;
+    height: calc(100vh - 20px) !important;
+    /* 强制高度 */
+  }
+
+  body {
+    font-family: var(--font-cn);
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    flex-direction: row;
+    overflow: hidden;
+  }
+
+  /* --- 左侧面板 --- */
+  .left-panel {
+    width: 380px;
+    height: 100%;
+    background: #FFFFFF;
+    border-right: 1px solid var(--border-line);
+    display: flex;
+    flex-direction: column;
+    padding: 28px;
+    z-index: 10;
+    box-shadow: 6px 0 24px rgba(0, 0, 0, 0.04);
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    flex-shrink: 0;
+  }
+
+  /* --- 右侧面板 --- */
+  .right-panel {
+    flex: 1;
+    padding: 24px;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* 标题区 */
+  .header-block {
+    margin-bottom: 30px;
+    border-left: 6px solid var(--text-main);
+    padding-left: 16px;
+  }
+
+  .header-block h1 {
+    font-family: var(--font-cn);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--text-main);
+    letter-spacing: 1px;
+  }
+
+  .header-block span {
+    font-family: var(--font-num);
+    font-size: 14px;
+    color: var(--text-sub);
+    display: block;
+    margin-top: 8px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  /* KPI 卡片 */
+  .kpi-container {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 30px;
+  }
+
+  .kpi-card {
+    background: #FAFAFA;
+    border: 1px solid var(--border-line);
+    border-radius: 6px;
+    padding: 16px;
+    transition: transform 0.2s;
+  }
+
+  .kpi-card:hover {
+    transform: translateY(-2px);
+    border-color: #d0d0d0;
+  }
+
+  .kpi-label {
+    display: block;
+    font-size: 11px;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+
+  .kpi-value {
+    font-family: var(--font-num);
+    font-size: 32px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.5px;
+    transform-origin: left bottom;
+    display: inline-block;
+    margin-top: 5px;
+  }
+
+  .text-red {
+    color: var(--accent-red);
+  }
+
+  .text-brown {
+    color: var(--text-main);
+  }
+
+  /* 表格区 */
+  .table-section {
+    flex-grow: 1;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 15px;
+    font-weight: 700;
+    border-bottom: 2px solid var(--border-line);
+    padding-bottom: 10px;
+    margin-bottom: 15px;
+    letter-spacing: 1px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  thead th {
+    text-align: left;
+    color: var(--text-sub);
+    font-weight: 600;
+    padding: 8px 4px;
+    border-bottom: 1px solid var(--border-line);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  thead th:nth-child(2),
+  thead th:nth-child(3) {
+    text-align: right;
+  }
+
+  tbody td {
+    padding: 14px 4px;
+    border-bottom: 1px solid #F2F2F2;
+    font-size: 13px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  tbody td:first-child {
+    font-weight: 700;
+    font-size: 14px;
+  }
+
+  tbody td:nth-child(2),
+  tbody td:nth-child(3) {
+    font-family: var(--font-num);
+    font-size: 18px;
+    font-weight: 600;
+    text-align: right;
+    letter-spacing: 0.5px;
+    transform: scaleY(1.05);
+    transform-origin: right center;
+  }
+
+  tr:hover td {
+    background-color: rgba(0, 0, 0, 0.02);
+  }
+
+  /* 底部标签 */
+  .footer-tags {
+    margin-top: auto;
+    padding-top: 24px;
+    border-top: 1px dashed var(--border-line);
+  }
+
+  .tag-item {
+    display: flex;
+    margin-bottom: 16px;
+  }
+
+  .tag-bar {
+    width: 4px;
+    background: var(--text-main);
+    margin-right: 12px;
+    border-radius: 2px;
+    flex-shrink: 0;
+  }
+
+  .tag-red {
+    background: var(--accent-red);
+  }
+
+  .tag-content h4 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .tag-content p {
+    font-size: 12px;
+    color: var(--text-sub);
+    line-height: 1.4;
+  }
+
+  /* 图表 */
+  #netValueChart {
+    width: 100%;
+    /* 【关键修复】使用 flex-grow 替代 height:100% 以适应 flex 布局 */
+    flex-grow: 1;
+    min-height: 0;
+  }
+
+  .watermark {
+    position: absolute;
+    bottom: 25px;
+    right: 30px;
+    color: rgba(93, 75, 60, 0.15);
+    font-family: var(--font-num);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    pointer-events: none;
+  }
+
+  /* Loading & Error */
+  .loading {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(255, 255, 255, 0.98);
+    z-index: 1000;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-family: var(--font-num);
+    font-size: 20px;
+    color: var(--text-main);
+    flex-direction: column;
+    padding: 20px;
+    text-align: center;
+  }
+
+  #error-msg {
+    margin-top: 10px;
+    font-size: 14px;
+    color: var(--accent-red);
+    font-family: var(--font-cn);
+  }
+
+  /* --- 移动端适配 --- */
+  @media screen and (max-width: 768px) {
+    body {
+      flex-direction: column;
+      height: auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+
+    .left-panel {
+      width: 100%;
+      height: 100vh;
+      border-right: none;
+      border-bottom: 1px solid var(--border-line);
+      padding: 20px;
+      order: 1;
+    }
+
+    .right-panel {
+      width: 100%;
+      height: 400px;
+      padding: 10px;
+      order: 2;
+      border-bottom: 1px dashed var(--border-line);
+      background-color: #fff;
+    }
+
+    .header-block {
+      margin-bottom: 20px;
+      border-left-width: 4px;
+    }
+
+    .header-block h1 {
+      font-size: 22px;
+    }
+
+    .kpi-container {
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .kpi-card {
+      padding: 12px;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+    }
+
+    .table-section {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+    }
+
+    table {
+      min-width: 100%;
+    }
+
+    th,
+    td {
+      padding: 10px 8px;
+    }
+
+    .watermark {
+      bottom: 10px;
+      right: 15px;
+      font-size: 10px;
+    }
+
+    .footer-tags {
+      margin-top: 10px;
+      padding-top: 15px;
+    }
+  }
+  </style>
+</head>
+
+<body>
+  <div id="loading">
+    <div>CALCULATING DATA...</div>
+    <div id="error-msg"></div>
+  </div>
+  <div class="left-panel">
+    <div class="header-block">
+      <h1>董吉婧专享 FOF</h1>
+      <span>KUANPU PREMIUM STRATEGY NO.1</span>
+    </div>
+    <div class="kpi-container">
+      <div class="kpi-card">
+        <span class="kpi-label">累计收益 (Total)</span>
+        <span class="kpi-value text-red" id="calc-return">--%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" style="text-align:right">年化收益 (Annual)</span>
+        <div style="text-align:right">
+          <span class="kpi-value text-red" id="calc-annual">--%</span>
+        </div>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">最大回撤 (Drawdown)</span>
+        <span class="kpi-value text-brown" id="calc-drawdown">--%</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label" style="text-align:right">夏普比率 (Sharpe)</span>
+        <div style="text-align:right">
+          <span class="kpi-value text-brown" id="calc-sharpe">--</span>
+        </div>
+      </div>
+    </div>
+    <div class="table-section">
+      <div class="section-title">子基金表现(基于 20% 等权配置)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>基金名称</th>
+            <th>累计收益</th>
+            <th>最大回撤</th>
+          </tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+    <div class="footer-tags">
+      <div class="tag-item">
+        <div class="tag-bar tag-red"></div>
+        <div class="tag-content">
+          <h4>组合平滑效应</h4>
+          <p>通过五大策略等权配置，有效降低单一资产波动风险。</p>
+        </div>
+      </div>
+      <div class="tag-item">
+        <div class="tag-bar"></div>
+        <div class="tag-content">
+          <h4>风险控制机制</h4>
+          <p>动态平衡各子基金敞口，追求高夏普比率的稳健增长。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="right-panel">
+    <div id="netValueChart"></div>
+    <div class="watermark">SOURCE: KUANPU QUANT SYSTEM // 2026</div>
+  </div>
+  <script>
+  // --- 全局错误捕捉 (防止卡死) ---
+  window.onerror = function(msg, url, line) {
+    const loading = document.getElementById('loading');
+    const errorMsg = document.getElementById('error-msg');
+    if (loading && errorMsg) {
+      loading.style.display = 'flex';
+      errorMsg.innerHTML = '程序运行错误:<br>' + msg;
+    }
+    return false;
+  };
+
+  // --- 金融计算核心类 ---
+  const QuantEngine = {
+    calculateTotalReturn: (startVal, endVal) => (endVal - startVal) / startVal,
+    calculateAnnualizedReturn: (totalReturn, days) => days === 0 ? 0 : Math.pow((1 + totalReturn), 365 / days) - 1,
+    calculateMaxDrawdown: (values) => {
+      let maxDD = 0,
+        peak = values[0];
+      for (let val of values) {
+        if (val > peak) peak = val;
+        const dd = (peak - val) / peak;
+        if (dd > maxDD) maxDD = dd;
+      }
+      return maxDD;
+    },
+    calculateSharpe: (values, annualizedReturn) => {
+      let dailyReturns = [];
+      for (let i = 1; i < values.length; i++) dailyReturns.push((values[i] - values[i - 1]) / values[i - 1]);
+      const mean = dailyReturns.reduce((a, b) => a + b, 0) / dailyReturns.length;
+      const variance = dailyReturns.reduce((sum, r) => sum + Math.pow(r - mean, 2), 0) / dailyReturns.length;
+      const annualVol = Math.sqrt(variance) * Math.sqrt(252);
+      return annualVol === 0 ? 0 : annualizedReturn / annualVol;
+    }
+  };
+
+  // --- 主逻辑 ---
+  async function initSystem() {
+    const loading = document.getElementById('loading');
+    const errorMsg = document.getElementById('error-msg');
+
+    try {
+      // 检查 ECharts 是否加载
+      if (typeof echarts === 'undefined') {
+        throw new Error("图表库加载失败，请检查网络连接或更换 CDN");
+      }
+
+      // --- 1. 完整数据源 (已内置，防止加载错误) ---
+      const summaryData = [
+        ["翰荣安晟", 1.000000, "2024-04-11", 3.232200, "2026-01-16", "223.22%", "121.76%", 3.42, 3.36, "4.86%", "35.04%"],
+        ["微盘指增", 1.000000, "2024-01-05", 2.853769, "2026-01-16", "185.38%", "87.98%", 2.32, 0.89, "5.13%", "36.98%"],
+        ["孝庸魔方", 0.999800, "2024-01-05", 2.820100, "2026-01-16", "182.07%", "86.40%", 2.53, 1.13, "4.63%", "33.37%"],
+        ["橡木择时", 1.201800, "2024-01-05", 3.347200, "2026-01-16", "178.52%", "84.72%", 2.62, 1.41, "4.37%", "31.52%"],
+        ["橡木望江", 1.099000, "2024-01-05", 2.368000, "2026-01-16", "115.47%", "54.80%", 1.90, 0.94, "3.85%", "27.74%"]
+      ];
+
+      // 你的原始数据 (已保留完整结构)
+      const rawData = [
+        ["2024-04-12", 0.887804081, 1.4109, 1.056, 1.0298, 1, 1.0769],
+        ["2024-04-19", 0.794939774, 1.3733, 1.019, 0.9473, 1.0001, 1.0269],
+        ["2024-04-26", 0.854639751, 1.467, 1.059, 1.0135, 1.0004, 1.0789],
+        ["2024-04-30", 0.89181658, 1.4999, 1.091, 1.0509, 1.0005, 1.1068],
+        ["2024-05-10", 0.927489243, 1.478, 1.111, 1.0691, 0.9881, 1.1147],
+        ["2024-05-17", 0.954850176, 1.5124, 1.115, 1.0832, 0.9896, 1.131],
+        ["2024-05-24", 0.92066654, 1.4542, 1.078, 1.0422, 0.9599, 1.091],
+        ["2024-05-31", 0.927111206, 1.4154, 1.075, 1.0503, 0.9608, 1.0857],
+        ["2024-06-07", 0.842651375, 1.3909, 1.027, 0.9674, 0.9038, 1.0264],
+        ["2024-06-14", 0.861358235, 1.4241, 1.036, 0.9954, 0.9248, 1.0483],
+        ["2024-06-21", 0.862478001, 1.4146, 1.015, 0.9861, 0.9041, 1.0365],
+        ["2024-06-28", 0.868601595, 1.3865, 0.994, 0.9702, 0.9044, 1.0247],
+        ["2024-07-05", 0.862521384, 1.3967, 0.972, 0.9502, 0.8917, 1.0146],
+        ["2024-07-12", 0.87407917, 1.4164, 0.986, 0.9662, 0.8992, 1.0284],
+        ["2024-07-19", 0.849779769, 1.3983, 0.965, 0.9401, 0.8798, 1.0066],
+        ["2024-07-26", 0.863716157, 1.4079, 0.945, 0.928, 0.8766, 1.0042],
+        ["2024-08-02", 0.903447101, 1.4122, 0.967, 0.9732, 0.9236, 1.0359],
+        ["2024-08-09", 0.906428476, 1.4225, 0.957, 0.9622, 0.9075, 1.0311],
+        ["2024-08-16", 0.915583404, 1.4174, 0.954, 0.9615, 0.9188, 1.0335],
+        ["2024-08-23", 0.874290592, 1.3836, 0.925, 0.9227, 0.8838, 0.9979],
+        ["2024-08-30", 0.921414855, 1.455, 0.95, 0.968, 0.9175, 1.0424],
+        ["2024-09-06", 0.903815831, 1.42, 0.93, 0.9447, 0.8999, 1.0197],
+        ["2024-09-13", 0.900471713, 1.38, 0.914, 0.9344, 0.8805, 1.0019],
+        ["2024-09-20", 0.913798694, 1.3646, 0.92, 0.9468, 0.8999, 1.009],
+        ["2024-09-27", 1.024368336, 1.5779, 1.041, 1.106, 1.0415, 1.1582],
+        ["2024-09-30", 1.130492896, 1.8107, 1.153, 1.224, 1.1851, 1.3007],
+        ["2024-10-11", 1.082446948, 1.6944, 1.101, 1.1288, 1.1255, 1.2264],
+        ["2024-10-18", 1.148151477, 1.8184, 1.157, 1.2126, 1.2622, 1.3197],
+        ["2024-10-25", 1.230818384, 1.977, 1.224, 1.2806, 1.3492, 1.4123],
+        ["2024-11-01", 1.239311031, 1.9504, 1.22, 1.2825, 1.3202, 1.4025],
+        ["2024-11-08", 1.343413157, 2.1412, 1.32, 1.4088, 1.5372, 1.5501],
+        ["2024-11-15", 1.326620493, 2.1082, 1.312, 1.3677, 1.4725, 1.5174],
+        ["2024-11-22", 1.345325842, 2.1991, 1.324, 1.3745, 1.494, 1.5474],
+        ["2024-11-29", 1.439498651, 2.2946, 1.404, 1.4587, 1.5817, 1.6357],
+        ["2024-12-06", 1.506579288, 2.4061, 1.458, 1.529, 1.6957, 1.7191],
+        ["2024-12-13", 1.561117458, 2.5165, 1.483, 1.565, 1.75, 1.7751],
+        ["2024-12-20", 1.505697788, 2.443, 1.458, 1.549, 1.7175, 1.7346],
+        ["2024-12-27", 1.423938398, 2.1955, 1.409, 1.4895, 1.6486, 1.6333],
+        ["2025-01-03", 1.297207881, 1.9343, 1.283, 1.3711, 1.4689, 1.4709],
+        ["2025-01-10", 1.308753031, 1.9407, 1.293, 1.3807, 1.4846, 1.4816],
+        ["2025-01-17", 1.398664364, 2.1166, 1.382, 1.4829, 1.6143, 1.5989],
+        ["2025-01-24", 1.416007802, 2.1031, 1.405, 1.5089, 1.6684, 1.6203],
+        ["2025-01-27", 1.41204298, 2.0889, 1.394, 1.4958, 1.6204, 1.6022],
+        ["2025-02-07", 1.47445528, 2.1989, 1.441, 1.5839, 1.7699, 1.6936],
+        ["2025-02-14", 1.498931238, 2.2043, 1.445, 1.6232, 1.874, 1.7291],
+        ["2025-02-21", 1.540001954, 2.2272, 1.489, 1.6808, 2.0204, 1.7915],
+        ["2025-02-28", 1.542619957, 2.2166, 1.474, 1.6509, 1.9355, 1.7639],
+        ["2025-03-07", 1.597382966, 2.252, 1.532, 1.7288, 2.0941, 1.8409],
+        ["2025-03-14", 1.663195144, 2.2789, 1.576, 1.7751, 2.1351, 1.8857],
+        ["2025-03-21", 1.682488207, 2.2848, 1.579, 1.7727, 2.0684, 1.8775],
+        ["2025-03-28", 1.631172317, 2.2272, 1.554, 1.7284, 1.9576, 1.8197],
+        ["2025-04-03", 1.654661198, 2.2395, 1.565, 1.7476, 1.9483, 1.831],
+        ["2025-04-11", 1.580532377, 2.1578, 1.496, 1.6665, 1.7514, 1.7304],
+        ["2025-04-18", 1.641066767, 2.187, 1.516, 1.7019, 1.7507, 1.7593],
+        ["2025-04-25", 1.69325269, 2.2371, 1.566, 1.7375, 1.8158, 1.8099],
+        ["2025-04-30", 1.725424491, 2.2295, 1.579, 1.7705, 1.8407, 1.829],
+        ["2025-05-09", 1.812385885, 2.4077, 1.64, 1.851, 1.932, 1.9286],
+        ["2025-05-16", 1.849721035, 2.3949, 1.656, 1.862, 1.9812, 1.9488],
+        ["2025-05-23", 1.843801927, 2.39, 1.65, 1.8486, 1.9448, 1.9354],
+        ["2025-05-30", 1.892662678, 2.41, 1.671, 1.8852, 1.9406, 1.9599],
+        ["2025-06-06", 1.95852734, 2.5016, 1.713, 1.9458, 1.9944, 2.0227],
+        ["2025-06-13", 1.961073425, 2.4848, 1.71, 1.9408, 1.9721, 2.0138],
+        ["2025-06-20", 1.919302561, 2.4325, 1.69, 1.9175, 1.908, 1.9735],
+        ["2025-06-27", 2.03791546, 2.5983, 1.783, 2.0455, 2.0617, 2.1053],
+        ["2025-07-04", 2.07357898, 2.6662, 1.808, 2.0618, 2.0825, 2.1384],
+        ["2025-07-11", 2.139104076, 2.7198, 1.863, 2.1265, 2.1384, 2.1974],
+        ["2025-07-18", 2.167126339, 2.7403, 1.899, 2.1652, 2.2009, 2.2345],
+        ["2025-07-25", 2.23300698, 2.8359, 1.973, 2.2333, 2.2204, 2.2991],
+        ["2025-08-01", 2.24595842, 2.8084, 1.96, 2.2409, 2.2092, 2.2929],
+        ["2025-08-08", 2.329155853, 2.8933, 2.011, 2.3243, 2.3926, 2.3901],
+        ["2025-08-15", 2.32301376, 2.8689, 2.035, 2.366, 2.5723, 2.433],
+        ["2025-08-22", 2.395974372, 2.9889, 2.105, 2.4573, 2.6396, 2.5174],
+        ["2025-08-29", 2.328411357, 2.9054, 2.077, 2.4204, 2.7186, 2.49],
+        ["2025-09-05", 2.35316585, 2.9035, 2.06, 2.389, 2.703, 2.4817],
+        ["2025-09-12", 2.416634137, 2.9705, 2.098, 2.4459, 2.8051, 2.5472],
+        ["2025-09-19", 2.403100986, 2.88, 2.074, 2.4354, 2.8595, 2.5304],
+        ["2025-09-26", 2.403100986, 2.854, 2.064, 2.4288, 2.8889, 2.5278],
+        ["2025-09-30", 2.427941452, 2.892, 2.093, 2.4728, 2.9414, 2.5654],
+        ["2025-10-10", 2.448927364, 2.9248, 2.111, 2.4734, 2.9181, 2.5752],
+        ["2025-10-17", 2.416591929, 2.8752, 2.07, 2.3842, 2.8173, 2.5127],
+        ["2025-10-24", 2.550858933, 3.0236, 2.159, 2.4955, 2.9178, 2.6294],
+        ["2025-10-31", 2.566919579, 3.0155, 2.158, 2.5147, 2.9447, 2.64],
+        ["2025-11-07", 2.646494086, 3.0974, 2.21, 2.5761, 3.0004, 2.7061],
+        ["2025-11-14", 2.736210236, 3.159, 2.248, 2.6276, 2.9617, 2.7465],
+        ["2025-11-21", 2.546487097, 2.9349, 2.121, 2.4434, 2.7422, 2.5576],
+        ["2025-11-28", 2.695952956, 3.0779, 2.208, 2.574, 2.8411, 2.6794],
+        ["2025-12-05", 2.678429261, 3.0607, 2.208, 2.5751, 2.8663, 2.6777],
+        ["2025-12-12", 2.57885542, 3.0033, 2.165, 2.5341, 2.8833, 2.6329],
+        ["2025-12-19", 2.655447426, 3.0364, 2.188, 2.5558, 2.8907, 2.6653],
+        ["2025-12-26", 2.685985071, 3.0946, 2.228, 2.6332, 3.0468, 2.7377],
+        ["2025-12-31", 2.677121321, 3.0898, 2.225, 2.6287, 3.0528, 2.7347],
+        ["2026-01-09", 2.813942925, 3.2628, 2.319, 2.7698, 3.2627, 2.8856],
+        ["2026-01-16", 2.853768932, 3.3472, 2.368, 2.8201, 3.2322, 2.9243]
+      ];
+
+      const dates = [];
+      const fofValues = [];
+      rawData.forEach(row => {
+        dates.push(row[0]);
+        // 计算 FOF
+        const val1 = parseFloat(row[1]) || 0;
+        const val2 = parseFloat(row[2]) || 0;
+        const val3 = parseFloat(row[3]) || 0;
+        const val4 = parseFloat(row[4]) || 0;
+        const val5 = parseFloat(row[5]) || 0;
+        fofValues.push((val1 + val2 + val3 + val4 + val5) / 5);
+      });
+
+      // --- 2. KPI 计算 ---
+      const startVal = fofValues[0],
+        endVal = fofValues[fofValues.length - 1];
+      const dayDiff = (new Date(dates[dates.length - 1]) - new Date(dates[0])) / (1000 * 3600 * 24);
+
+      const metrics = {
+        ret: QuantEngine.calculateTotalReturn(startVal, endVal),
+        ann: QuantEngine.calculateAnnualizedReturn(QuantEngine.calculateTotalReturn(startVal, endVal), dayDiff),
+        dd: QuantEngine.calculateMaxDrawdown(fofValues),
+        sharpe: QuantEngine.calculateSharpe(fofValues, QuantEngine.calculateAnnualizedReturn(QuantEngine.calculateTotalReturn(startVal, endVal), dayDiff))
+      };
+
+      // 渲染 KPI
+      document.getElementById('calc-return').textContent = (metrics.ret * 100).toFixed(2) + '%';
+      document.getElementById('calc-annual').textContent = (metrics.ann * 100).toFixed(2) + '%';
+      document.getElementById('calc-drawdown').textContent = (metrics.dd * 100).toFixed(2) + '%';
+      document.getElementById('calc-sharpe').textContent = metrics.sharpe.toFixed(2);
+
+      // 渲染表格
+      const tableBody = document.getElementById('table-body');
+      summaryData.forEach(row => {
+        const name = row[0];
+        const ret = row[5];
+        const dd = row[row.length - 2] || row[9];
+        const tr = document.createElement('tr');
+        const colorStyle = parseFloat(ret) > 0 ? 'color:#C9362E' : 'color:#5D4B3C';
+        tr.innerHTML = `<td>${name}</td><td style="${colorStyle}">${ret}</td><td style="color:#5D4B3C">${dd}</td>`;
+        tableBody.appendChild(tr);
+      });
+
+      // 渲染图表
+      renderChart(dates, rawData, fofValues);
+
+      // 成功完成
+      loading.style.display = 'none';
+
+    } catch (err) {
+      console.error(err);
+      errorMsg.innerHTML = "数据处理失败:<br>" + err.message;
+    }
+  }
+
+  function renderChart(dates, rawData, fofValues) {
+    const myChart = echarts.init(document.getElementById('netValueChart'));
+    const seriesConfig = [];
+    const fundNames = ['翰荣安晟', '微盘指增', '孝庸魔方', '橡木择时', '橡木望江'];
+    const subFundColors = ['#8EA4C8', '#98B5AB', '#C5B48F', '#B2A5B8', '#91AEC4'];
+
+    fundNames.forEach((name, i) => {
+      seriesConfig.push({
+        name: name,
+        type: 'line',
+        data: rawData.map(item => item[i + 1]),
+        smooth: true,
+        symbol: 'none',
+        lineStyle: { width: 1.2, color: subFundColors[i % 5], opacity: 0.6 },
+        z: 1
+      });
+    });
+
+    seriesConfig.push({
+      name: '董吉婧FOF',
+      type: 'line',
+      data: fofValues,
+      smooth: true,
+      symbol: 'none',
+      lineStyle: { width: 3, color: '#C9362E', shadowColor: 'rgba(201, 54, 46, 0.4)', shadowBlur: 10, shadowOffsetY: 5 },
+      z: 10
+    });
+
+    const option = {
+      grid: { top: '15%', right: '5%', bottom: '10%', left: '12%', containLabel: false },
+      tooltip: {
+        trigger: 'axis',
+        backgroundColor: 'rgba(255,255,255,0.95)',
+        borderColor: '#C9362E',
+        confine: true,
+        textStyle: { color: '#333', fontFamily: '"Microsoft YaHei", sans-serif' },
+        order: 'valueDesc',
+        formatter: function(params) {
+          let str = `<div style="font-weight:bold;margin-bottom:5px;border-bottom:1px solid #eee;">${params[0].name}</div>`;
+          params.forEach(p => {
+            const isFOF = p.seriesName.includes('FOF');
+            str += `<div style="display:flex; justify-content:space-between; min-width:140px; color:${isFOF ? '#C9362E' : '#666'};font-weight:${isFOF?'bold':'normal'};font-size:12px;">
+                <span>${p.marker} ${p.seriesName}</span>
+                <span style="font-family:'Agency FB', 'Antonio', sans-serif; font-size:14px; font-weight:600;">${Number(p.value).toFixed(4)}</span>
+              </div>`;
+          });
+          return str;
+        }
+      },
+      legend: {
+        data: ['董吉婧FOF', ...fundNames],
+        top: 5,
+        right: 10,
+        icon: 'roundRect',
+        itemGap: 10,
+        itemWidth: 15,
+        textStyle: { color: '#5D4B3C', fontFamily: '"Microsoft YaHei", sans-serif', fontSize: 10 }
+      },
+      xAxis: {
+        type: 'category',
+        data: dates,
+        boundaryGap: false,
+        axisLine: { lineStyle: { color: '#E6E2D8' } },
+        axisLabel: { color: '#8C7B70', fontFamily: '"Agency FB", "Antonio", sans-serif', fontSize: 13 }
+      },
+      yAxis: {
+        type: 'value',
+        scale: true,
+        splitLine: { show: true, lineStyle: { color: '#E6E2D8', type: 'dashed' } },
+        axisLabel: { color: '#8C7B70', fontFamily: '"Agency FB", "Antonio", sans-serif', fontSize: 13 }
+      },
+      series: seriesConfig
+    };
+    myChart.setOption(option);
+    window.addEventListener('resize', () => myChart.resize());
+  }
+
+  // 启动
+  initSystem();
+  </script>
+</body>
+
+</html>
