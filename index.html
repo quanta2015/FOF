@@ -5,19 +5,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>董吉婧专享 FOF - 深度运作报告</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- <link rel="preconnect" href="https://fonts.googleapis.com"> -->
+  <!-- <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin> -->
   <link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Saira+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
-  <script src="https://cdn.staticfile.org/echarts/5.4.3/echarts.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts/dist/echarts.min.js"></script>
   <style>
-  /* --- 样式配置 --- */
+  /* --- 基础配置 --- */
   :root {
     --bg-color: #F9F7F1;
     --text-main: #5D4B3C;
     --text-sub: #8C7B70;
     --accent-red: #C9362E;
     --border-line: #E6E2D8;
-
     --font-num: "Agency FB", "Antonio", "Saira Condensed", sans-serif;
     --font-cn: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
   }
@@ -28,23 +27,17 @@
     box-sizing: border-box;
   }
 
-  #netValueChart {
-    width: 100%;
-    height: calc(100vh - 20px) !important;
-    /* 强制高度 */
-  }
-
   body {
     font-family: var(--font-cn);
     background-color: var(--bg-color);
     color: var(--text-main);
     height: 100vh;
     display: flex;
-    flex-direction: row;
     overflow: hidden;
+    /* 禁止 Body 滚动，完全由 JS 接管 */
   }
 
-  /* --- 左侧面板 --- */
+  /* --- PC 端默认布局 (左右分栏) --- */
   .left-panel {
     width: 380px;
     height: 100%;
@@ -52,24 +45,25 @@
     border-right: 1px solid var(--border-line);
     display: flex;
     flex-direction: column;
-    padding: 28px;
+    padding: 20px;
     z-index: 10;
     box-shadow: 6px 0 24px rgba(0, 0, 0, 0.04);
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
     flex-shrink: 0;
+    position: relative;
   }
 
-  /* --- 右侧面板 --- */
   .right-panel {
     flex: 1;
     padding: 24px;
     position: relative;
     display: flex;
     flex-direction: column;
+    background-color: var(--bg-color);
   }
 
-  /* 标题区 */
+  /* 标题与内容样式 (保持不变) */
   .header-block {
     margin-bottom: 30px;
     border-left: 6px solid var(--text-main);
@@ -77,7 +71,6 @@
   }
 
   .header-block h1 {
-    font-family: var(--font-cn);
     font-size: 26px;
     font-weight: 800;
     line-height: 1.1;
@@ -87,7 +80,7 @@
 
   .header-block span {
     font-family: var(--font-num);
-    font-size: 14px;
+    font-size: 12px;
     color: var(--text-sub);
     display: block;
     margin-top: 8px;
@@ -96,7 +89,6 @@
     font-weight: 600;
   }
 
-  /* KPI 卡片 */
   .kpi-container {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -109,12 +101,6 @@
     border: 1px solid var(--border-line);
     border-radius: 6px;
     padding: 16px;
-    transition: transform 0.2s;
-  }
-
-  .kpi-card:hover {
-    transform: translateY(-2px);
-    border-color: #d0d0d0;
   }
 
   .kpi-label {
@@ -126,12 +112,11 @@
   }
 
   .kpi-value {
-    font-family: var(--font-num);
+    font-family: 'DIN Alternate', sans-serif;
     font-size: 32px;
     font-weight: 700;
     line-height: 1;
     letter-spacing: -0.5px;
-    transform-origin: left bottom;
     display: inline-block;
     margin-top: 5px;
   }
@@ -144,7 +129,6 @@
     color: var(--text-main);
   }
 
-  /* 表格区 */
   .table-section {
     flex-grow: 1;
     margin-bottom: 20px;
@@ -199,24 +183,18 @@
     font-weight: 600;
     text-align: right;
     letter-spacing: 0.5px;
-    transform: scaleY(1.05);
-    transform-origin: right center;
   }
 
-  tr:hover td {
-    background-color: rgba(0, 0, 0, 0.02);
-  }
-
-  /* 底部标签 */
   .footer-tags {
-    margin-top: auto;
     padding-top: 24px;
     border-top: 1px dashed var(--border-line);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
   }
 
   .tag-item {
     display: flex;
-    margin-bottom: 16px;
   }
 
   .tag-bar {
@@ -225,10 +203,6 @@
     margin-right: 12px;
     border-radius: 2px;
     flex-shrink: 0;
-  }
-
-  .tag-red {
-    background: var(--accent-red);
   }
 
   .tag-content h4 {
@@ -243,127 +217,165 @@
     line-height: 1.4;
   }
 
-  /* 图表 */
   #netValueChart {
     width: 100%;
-    /* 【关键修复】使用 flex-grow 替代 height:100% 以适应 flex 布局 */
-    flex-grow: 1;
-    min-height: 0;
+    height: 100%;
   }
 
   .watermark {
     position: absolute;
-    bottom: 25px;
-    right: 30px;
-    color: rgba(93, 75, 60, 0.15);
+    bottom: 10px;
+    right: 10px;
+    color: rgba(93, 75, 60, 0.25);
     font-family: var(--font-num);
-    font-size: 14px;
+    font-size: 12px;
     font-weight: 700;
-    letter-spacing: 2px;
+    letter-spacing: 1px;
     pointer-events: none;
   }
 
-  /* Loading & Error */
-  .loading {
+  /* Loading */
+  #loading {
     position: fixed;
     top: 0;
     left: 0;
     width: 100%;
     height: 100%;
     background: rgba(255, 255, 255, 0.98);
-    z-index: 1000;
+    z-index: 9999;
     display: flex;
     justify-content: center;
     align-items: center;
+    flex-direction: column;
     font-family: var(--font-num);
     font-size: 20px;
     color: var(--text-main);
-    flex-direction: column;
-    padding: 20px;
-    text-align: center;
   }
 
-  #error-msg {
-    margin-top: 10px;
-    font-size: 14px;
-    color: var(--accent-red);
-    font-family: var(--font-cn);
+  /* 提示箭头 */
+  .swipe-hint {
+    display: none;
   }
 
-  /* --- 移动端适配 --- */
+  /* =========================================
+     [移动端适配 - 全屏切换逻辑]
+     ========================================= */
   @media screen and (max-width: 768px) {
+
+    /* 1. 基础容器设置 */
     body {
-      flex-direction: column;
-      height: auto;
-      overflow-y: auto;
-      overflow-x: hidden;
+      position: relative;
+      background-color: #333;
+      /* 切换时的底色 */
     }
 
+    /* 2. Left Panel: 默认显示在底层 */
     .left-panel {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: 100vh;
-      border-right: none;
-      border-bottom: 1px solid var(--border-line);
-      padding: 20px;
-      order: 1;
+      height: 100%;
+      z-index: 10;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s;
+
     }
 
+    /* 3. Right Panel: 默认隐藏在屏幕上方 (TranslateY -100%) */
     .right-panel {
+      position: absolute;
+      top: 0;
+      left: 0;
       width: 100%;
-      height: 400px;
-      padding: 10px;
-      order: 2;
-      border-bottom: 1px dashed var(--border-line);
-      background-color: #fff;
+      height: 100%;
+      z-index: 20;
+      background: #fff;
+      transform: translateY(-100%);
+      /* 初始状态：在屏幕上方 */
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+      /* 阴影增加层次感 */
+      display: flex;
+      /* 确保图表居中 */
+      padding: 20px 10px;
     }
 
-    .header-block {
-      margin-bottom: 20px;
-      border-left-width: 4px;
+    /* 4. [激活状态] 当 Body 拥有 .view-chart 类时 */
+    body.view-chart .right-panel {
+      transform: translateY(0);
+      /* Right Panel 下滑进入屏幕 */
     }
 
+    body.view-chart .left-panel {
+      transform: scale(0.95);
+      /* Left Panel 稍微缩小，营造景深感 */
+      opacity: 0.5;
+    }
+
+    /* 5. 内部元素适配 */
     .header-block h1 {
-      font-size: 22px;
-    }
-
-    .kpi-container {
-      gap: 10px;
-      margin-bottom: 20px;
-    }
-
-    .kpi-card {
-      padding: 12px;
+      font-size: 24px;
     }
 
     .kpi-value {
-      font-size: 26px;
+      font-size: 28px;
     }
 
     .table-section {
       overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-      margin-bottom: 10px;
-      padding-bottom: 10px;
+      margin-bottom: 20px;
     }
 
-    table {
-      min-width: 100%;
+    #netValueChart {
+      height: 100% !important;
     }
 
-    th,
-    td {
-      padding: 10px 8px;
+    /* 6. 滑动提示箭头 */
+    .swipe-hint {
+      display: flex;
+      position: absolute;
+      left: 0;
+      width: 100%;
+      justify-content: center;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-sub);
+      pointer-events: none;
+      z-index: 30;
+      opacity: 0.6;
+      animation: bounce 2s infinite;
     }
 
-    .watermark {
+    .hint-top {
+      top: 10px;
+      color: #fff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+    }
+
+    /* 在 Right Panel 顶部 */
+    .hint-bottom {
       bottom: 10px;
-      right: 15px;
-      font-size: 10px;
     }
 
-    .footer-tags {
-      margin-top: 10px;
-      padding-top: 15px;
+    /* 在 Left Panel 底部 */
+
+    @keyframes bounce {
+
+      0%,
+      20%,
+      50%,
+      80%,
+      100% {
+        transform: translateY(0);
+      }
+
+      40% {
+        transform: translateY(-5px);
+      }
+
+      60% {
+        transform: translateY(-3px);
+      }
     }
   }
   </style>
@@ -372,12 +384,23 @@
 <body>
   <div id="loading">
     <div>CALCULATING DATA...</div>
-    <div id="error-msg"></div>
+    <div id="error-msg" style="font-size:12px; color:red; margin-top:10px;"></div>
   </div>
-  <div class="left-panel">
+  <div class="right-panel">
+    <div id="netValueChart"></div>
+    <div class="watermark">SOURCE: KUANPU QUANT SYSTEM</div>
+  </div>
+  <div class="left-panel" id="scrollContainer">
     <div class="header-block">
-      <h1>董吉婧专享 FOF</h1>
-      <span>KUANPU PREMIUM STRATEGY NO.1</span>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+        <div>
+          <h1>董吉婧专享 FOF</h1>
+          <span>KUANPU PREMIUM STRATEGY</span>
+        </div>
+        <div style="background:var(--accent-red); color:#fff; padding:4px 8px; border-radius:4px; font-size:10px; font-weight:bold;">
+          2026/01/16
+        </div>
+      </div>
     </div>
     <div class="kpi-container">
       <div class="kpi-card">
@@ -386,9 +409,7 @@
       </div>
       <div class="kpi-card">
         <span class="kpi-label" style="text-align:right">年化收益 (Annual)</span>
-        <div style="text-align:right">
-          <span class="kpi-value text-red" id="calc-annual">--%</span>
-        </div>
+        <div style="text-align:right"><span class="kpi-value text-red" id="calc-annual">--%</span></div>
       </div>
       <div class="kpi-card">
         <span class="kpi-label">最大回撤 (Drawdown)</span>
@@ -396,13 +417,11 @@
       </div>
       <div class="kpi-card">
         <span class="kpi-label" style="text-align:right">夏普比率 (Sharpe)</span>
-        <div style="text-align:right">
-          <span class="kpi-value text-brown" id="calc-sharpe">--</span>
-        </div>
+        <div style="text-align:right"><span class="kpi-value text-brown" id="calc-sharpe">--</span></div>
       </div>
     </div>
     <div class="table-section">
-      <div class="section-title">子基金表现(基于 20% 等权配置)</div>
+      <div class="section-title">子基金表现 (20%等权)</div>
       <table>
         <thead>
           <tr>
@@ -419,7 +438,7 @@
         <div class="tag-bar tag-red"></div>
         <div class="tag-content">
           <h4>组合平滑效应</h4>
-          <p>通过五大策略等权配置，有效降低单一资产波动风险。</p>
+          <p>多策略分散配置，有效降低单一资产波动风险。</p>
         </div>
       </div>
       <div class="tag-item">
@@ -431,67 +450,77 @@
       </div>
     </div>
   </div>
-  <div class="right-panel">
-    <div id="netValueChart"></div>
-    <div class="watermark">SOURCE: KUANPU QUANT SYSTEM // 2026</div>
-  </div>
   <script>
-  // --- 全局错误捕捉 (防止卡死) ---
-  window.onerror = function(msg, url, line) {
-    const loading = document.getElementById('loading');
-    const errorMsg = document.getElementById('error-msg');
-    if (loading && errorMsg) {
-      loading.style.display = 'flex';
-      errorMsg.innerHTML = '程序运行错误:<br>' + msg;
-    }
-    return false;
-  };
+  window.onerror = function(msg) { document.getElementById('error-msg').innerText = "ERROR: " + msg; };
 
-  // --- 金融计算核心类 ---
+  // --- 手势控制逻辑 (核心) ---
+  let startY = 0;
+  const threshold = 50; // 滑动阈值
+  const leftPanel = document.getElementById('scrollContainer');
+
+  document.addEventListener('touchstart', (e) => {
+    startY = e.touches[0].clientY;
+  }, { passive: false });
+
+  document.addEventListener('touchmove', (e) => {
+    // 阻止默认的橡皮筋效果，但这可能会影响内部滚动，需要在后面判断
+    // e.preventDefault(); 
+  }, { passive: false });
+
+  document.addEventListener('touchend', (e) => {
+    const endY = e.changedTouches[0].clientY;
+    const diff = endY - startY;
+    const isShowingChart = document.body.classList.contains('view-chart');
+
+    if (!isShowingChart) {
+      // 当前在 Left Panel
+      // 逻辑：向下滑动 (diff > 0) -> 显示 Chart
+      // 前提：Left Panel 必须滚动在顶部，否则优先处理内部滚动
+      if (diff > threshold && leftPanel.scrollTop <= 5) {
+        document.body.classList.add('view-chart');
+        // 触发图表重绘以适应新布局
+        setTimeout(() => {
+          const chartInstance = echarts.getInstanceByDom(document.getElementById('netValueChart'));
+          if (chartInstance) chartInstance.resize();
+        }, 600); // 动画结束后重绘
+      }
+    } else {
+      // 当前在 Right Panel (Chart)
+      // 逻辑：向上滑动 (diff < 0) -> 返回 Left Panel
+      if (diff < -threshold) {
+        document.body.classList.remove('view-chart');
+      }
+    }
+  });
+
+  // --- 金融数据与图表逻辑 (保持不变) ---
   const QuantEngine = {
-    calculateTotalReturn: (startVal, endVal) => (endVal - startVal) / startVal,
-    calculateAnnualizedReturn: (totalReturn, days) => days === 0 ? 0 : Math.pow((1 + totalReturn), 365 / days) - 1,
-    calculateMaxDrawdown: (values) => {
+    calculateTotalReturn: (s, e) => (e - s) / s,
+    calculateAnnualizedReturn: (tr, d) => d === 0 ? 0 : Math.pow((1 + tr), 365 / d) - 1,
+    calculateMaxDrawdown: (vals) => {
       let maxDD = 0,
-        peak = values[0];
-      for (let val of values) {
-        if (val > peak) peak = val;
-        const dd = (peak - val) / peak;
+        peak = vals[0];
+      for (let v of vals) {
+        if (v > peak) peak = v;
+        let dd = (peak - v) / peak;
         if (dd > maxDD) maxDD = dd;
       }
       return maxDD;
     },
-    calculateSharpe: (values, annualizedReturn) => {
-      let dailyReturns = [];
-      for (let i = 1; i < values.length; i++) dailyReturns.push((values[i] - values[i - 1]) / values[i - 1]);
-      const mean = dailyReturns.reduce((a, b) => a + b, 0) / dailyReturns.length;
-      const variance = dailyReturns.reduce((sum, r) => sum + Math.pow(r - mean, 2), 0) / dailyReturns.length;
-      const annualVol = Math.sqrt(variance) * Math.sqrt(252);
-      return annualVol === 0 ? 0 : annualizedReturn / annualVol;
+    calculateSharpe: (vals, ar) => {
+      let dr = [];
+      for (let i = 1; i < vals.length; i++) dr.push((vals[i] - vals[i - 1]) / vals[i - 1]);
+      let mean = dr.reduce((a, b) => a + b, 0) / dr.length;
+      let variance = dr.reduce((sum, r) => sum + Math.pow(r - mean, 2), 0) / dr.length;
+      let annualVol = Math.sqrt(variance) * Math.sqrt(252);
+      return annualVol === 0 ? 0 : ar / annualVol;
     }
   };
 
-  // --- 主逻辑 ---
+
+
   async function initSystem() {
-    const loading = document.getElementById('loading');
-    const errorMsg = document.getElementById('error-msg');
-
     try {
-      // 检查 ECharts 是否加载
-      if (typeof echarts === 'undefined') {
-        throw new Error("图表库加载失败，请检查网络连接或更换 CDN");
-      }
-
-      // --- 1. 完整数据源 (已内置，防止加载错误) ---
-      const summaryData = [
-        ["翰荣安晟", 1.000000, "2024-04-11", 3.232200, "2026-01-16", "223.22%", "121.76%", 3.42, 3.36, "4.86%", "35.04%"],
-        ["微盘指增", 1.000000, "2024-01-05", 2.853769, "2026-01-16", "185.38%", "87.98%", 2.32, 0.89, "5.13%", "36.98%"],
-        ["孝庸魔方", 0.999800, "2024-01-05", 2.820100, "2026-01-16", "182.07%", "86.40%", 2.53, 1.13, "4.63%", "33.37%"],
-        ["橡木择时", 1.201800, "2024-01-05", 3.347200, "2026-01-16", "178.52%", "84.72%", 2.62, 1.41, "4.37%", "31.52%"],
-        ["橡木望江", 1.099000, "2024-01-05", 2.368000, "2026-01-16", "115.47%", "54.80%", 1.90, 0.94, "3.85%", "27.74%"]
-      ];
-
-      // 你的原始数据 (已保留完整结构)
       const rawData = [
         ["2024-04-12", 0.887804081, 1.4109, 1.056, 1.0298, 1, 1.0769],
         ["2024-04-19", 0.794939774, 1.3733, 1.019, 0.9473, 1.0001, 1.0269],
@@ -587,113 +616,111 @@
         ["2026-01-09", 2.813942925, 3.2628, 2.319, 2.7698, 3.2627, 2.8856],
         ["2026-01-16", 2.853768932, 3.3472, 2.368, 2.8201, 3.2322, 2.9243]
       ];
+      const summaryData = [
+        ["翰荣安晟", 1.0, "2024-04-11", 3.23, "2026-01-16", "223.22%", "35.04%"],
+        ["微盘指增", 1.0, "2024-01-05", 2.85, "2026-01-16", "185.38%", "36.98%"],
+        ["孝庸魔方", 0.99, "2024-01-05", 2.82, "2026-01-16", "182.07%", "33.37%"],
+        ["橡木择时", 1.20, "2024-01-05", 3.34, "2026-01-16", "178.52%", "31.52%"],
+        ["橡木望江", 1.09, "2024-01-05", 2.36, "2026-01-16", "115.47%", "27.74%"]
+      ];
 
       const dates = [];
       const fofValues = [];
       rawData.forEach(row => {
         dates.push(row[0]);
-        // 计算 FOF
-        const val1 = parseFloat(row[1]) || 0;
-        const val2 = parseFloat(row[2]) || 0;
-        const val3 = parseFloat(row[3]) || 0;
-        const val4 = parseFloat(row[4]) || 0;
-        const val5 = parseFloat(row[5]) || 0;
-        fofValues.push((val1 + val2 + val3 + val4 + val5) / 5);
+        let sum = 0;
+        for (let k = 1; k <= 5; k++) sum += parseFloat(row[k]);
+        fofValues.push(sum / 5);
       });
 
-      // --- 2. KPI 计算 ---
-      const startVal = fofValues[0],
-        endVal = fofValues[fofValues.length - 1];
-      const dayDiff = (new Date(dates[dates.length - 1]) - new Date(dates[0])) / (1000 * 3600 * 24);
+      const s = fofValues[0],
+        e = fofValues[fofValues.length - 1];
+      const days = (new Date(dates[dates.length - 1]) - new Date(dates[0])) / 86400000;
+      const tr = QuantEngine.calculateTotalReturn(s, e);
+      const ar = QuantEngine.calculateAnnualizedReturn(tr, days);
+      const dd = QuantEngine.calculateMaxDrawdown(fofValues);
+      const sp = QuantEngine.calculateSharpe(fofValues, ar);
 
-      const metrics = {
-        ret: QuantEngine.calculateTotalReturn(startVal, endVal),
-        ann: QuantEngine.calculateAnnualizedReturn(QuantEngine.calculateTotalReturn(startVal, endVal), dayDiff),
-        dd: QuantEngine.calculateMaxDrawdown(fofValues),
-        sharpe: QuantEngine.calculateSharpe(fofValues, QuantEngine.calculateAnnualizedReturn(QuantEngine.calculateTotalReturn(startVal, endVal), dayDiff))
-      };
+      document.getElementById('calc-return').textContent = (tr * 100).toFixed(2) + '%';
+      document.getElementById('calc-annual').textContent = (ar * 100).toFixed(2) + '%';
+      document.getElementById('calc-drawdown').textContent = (dd * 100).toFixed(2) + '%';
+      document.getElementById('calc-sharpe').textContent = sp.toFixed(2);
 
-      // 渲染 KPI
-      document.getElementById('calc-return').textContent = (metrics.ret * 100).toFixed(2) + '%';
-      document.getElementById('calc-annual').textContent = (metrics.ann * 100).toFixed(2) + '%';
-      document.getElementById('calc-drawdown').textContent = (metrics.dd * 100).toFixed(2) + '%';
-      document.getElementById('calc-sharpe').textContent = metrics.sharpe.toFixed(2);
-
-      // 渲染表格
-      const tableBody = document.getElementById('table-body');
+      const tb = document.getElementById('table-body');
       summaryData.forEach(row => {
-        const name = row[0];
-        const ret = row[5];
-        const dd = row[row.length - 2] || row[9];
-        const tr = document.createElement('tr');
-        const colorStyle = parseFloat(ret) > 0 ? 'color:#C9362E' : 'color:#5D4B3C';
-        tr.innerHTML = `<td>${name}</td><td style="${colorStyle}">${ret}</td><td style="color:#5D4B3C">${dd}</td>`;
-        tableBody.appendChild(tr);
+        const trEl = document.createElement('tr');
+        const color = parseFloat(row[5]) > 0 ? 'color:#C9362E' : '';
+        trEl.innerHTML = `<td>${row[0]}</td><td style="${color}">${row[5]}</td><td>${row[row.length-1]}</td>`;
+        tb.appendChild(trEl);
       });
 
-      // 渲染图表
       renderChart(dates, rawData, fofValues);
+      document.getElementById('loading').style.display = 'none';
 
-      // 成功完成
-      loading.style.display = 'none';
-
-    } catch (err) {
-      console.error(err);
-      errorMsg.innerHTML = "数据处理失败:<br>" + err.message;
+    } catch (e) {
+      console.error(e);
+      document.getElementById('error-msg').textContent = e.message;
     }
   }
 
   function renderChart(dates, rawData, fofValues) {
-    const myChart = echarts.init(document.getElementById('netValueChart'));
+    const dom = document.getElementById('netValueChart');
+    const myChart = echarts.init(dom);
+    const names = ['翰荣安晟', '微盘指增', '孝庸魔方', '橡木择时', '橡木望江'];
+    const colors = ['#8EA4C8', '#98B5AB', '#C5B48F', '#B2A5B8', '#91AEC4'];
     const seriesConfig = [];
-    const fundNames = ['翰荣安晟', '微盘指增', '孝庸魔方', '橡木择时', '橡木望江'];
-    const subFundColors = ['#8EA4C8', '#98B5AB', '#C5B48F', '#B2A5B8', '#91AEC4'];
 
-    fundNames.forEach((name, i) => {
+    const series = names.map((n, i) => ({
+      name: n,
+      type: 'line',
+      data: rawData.map(r => r[i + 1]),
+      smooth: true,
+      symbol: 'none',
+      lineStyle: { width: 1, color: colors[i], opacity: 0.5 }
+    }));
+
+    series.push({
+      name: '董吉婧FOF',
+      type: 'line',
+      data: fofValues,
+      smooth: true,
+      symbol: 'none',
+      lineStyle: { width: 3, color: '#C9362E', shadowColor: 'rgba(201, 54, 46, 0.4)', shadowBlur: 10 },
+      z: 10
+    });
+
+    names.forEach((name, i) => {
       seriesConfig.push({
         name: name,
         type: 'line',
         data: rawData.map(item => item[i + 1]),
         smooth: true,
         symbol: 'none',
-        lineStyle: { width: 1.2, color: subFundColors[i % 5], opacity: 0.6 },
+        lineStyle: { width: 1.2, color: colors[i % 5], opacity: 0.6 },
         z: 1
       });
     });
 
-    seriesConfig.push({
-      name: '董吉婧FOF',
-      type: 'line',
-      data: fofValues,
-      smooth: true,
-      symbol: 'none',
-      lineStyle: { width: 3, color: '#C9362E', shadowColor: 'rgba(201, 54, 46, 0.4)', shadowBlur: 10, shadowOffsetY: 5 },
-      z: 10
-    });
-
     const option = {
-      grid: { top: '15%', right: '5%', bottom: '10%', left: '12%', containLabel: false },
+      grid: { top: '10%', left: '2%', right: '3%', bottom: '5%', containLabel: true },
       tooltip: {
         trigger: 'axis',
-        backgroundColor: 'rgba(255,255,255,0.95)',
-        borderColor: '#C9362E',
         confine: true,
-        textStyle: { color: '#333', fontFamily: '"Microsoft YaHei", sans-serif' },
-        order: 'valueDesc',
-        formatter: function(params) {
-          let str = `<div style="font-weight:bold;margin-bottom:5px;border-bottom:1px solid #eee;">${params[0].name}</div>`;
+        backgroundColor: 'rgba(255,255,255,0.9)',
+        borderColor: '#C9362E',
+        textStyle: { color: '#333' },
+        formatter: (params) => {
+          let s = `<b>${params[0].name}</b><br/>`;
           params.forEach(p => {
-            const isFOF = p.seriesName.includes('FOF');
-            str += `<div style="display:flex; justify-content:space-between; min-width:140px; color:${isFOF ? '#C9362E' : '#666'};font-weight:${isFOF?'bold':'normal'};font-size:12px;">
-                <span>${p.marker} ${p.seriesName}</span>
-                <span style="font-family:'Agency FB', 'Antonio', sans-serif; font-size:14px; font-weight:600;">${Number(p.value).toFixed(4)}</span>
-              </div>`;
+            const c = p.seriesName.includes('FOF') ? '#C9362E' : '#666';
+            const w = p.seriesName.includes('FOF') ? 'bold' : 'normal';
+            s += `<span style="color:${c};font-weight:${w}">${p.marker}${p.seriesName}: ${Number(p.value).toFixed(4)}</span><br/>`;
           });
-          return str;
+          return s;
         }
       },
       legend: {
-        data: ['董吉婧FOF', ...fundNames],
+        data: ['董吉婧FOF', ...names],
         top: 5,
         right: 10,
         icon: 'roundRect',
@@ -701,27 +728,17 @@
         itemWidth: 15,
         textStyle: { color: '#5D4B3C', fontFamily: '"Microsoft YaHei", sans-serif', fontSize: 10 }
       },
-      xAxis: {
-        type: 'category',
-        data: dates,
-        boundaryGap: false,
-        axisLine: { lineStyle: { color: '#E6E2D8' } },
-        axisLabel: { color: '#8C7B70', fontFamily: '"Agency FB", "Antonio", sans-serif', fontSize: 13 }
-      },
-      yAxis: {
-        type: 'value',
-        scale: true,
-        splitLine: { show: true, lineStyle: { color: '#E6E2D8', type: 'dashed' } },
-        axisLabel: { color: '#8C7B70', fontFamily: '"Agency FB", "Antonio", sans-serif', fontSize: 13 }
-      },
-      series: seriesConfig
+      xAxis: { type: 'category', data: dates, boundaryGap: false, axisLabel: { color: '#8C7B70', fontSize: 10 } },
+      yAxis: { type: 'value', scale: true, splitLine: { lineStyle: { type: 'dashed', color: '#E6E2D8' } }, axisLabel: { fontSize: 10 } },
+      series: series
     };
+
     myChart.setOption(option);
     window.addEventListener('resize', () => myChart.resize());
   }
 
-  // 启动
-  initSystem();
+
+  initSystem()
   </script>
 </body>
 
